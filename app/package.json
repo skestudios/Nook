@@ -4,7 +4,7 @@
   "private": true,
   "description": "Nook Android app (Capacitor wrapper around www/)",
   "dependencies": {
-    "@capacitor/android": "^6.1.2",
+    "@capacitor/android": "^9.1.0",
     "@capacitor/core": "^6.1.2"
   },
   "devDependencies": {
