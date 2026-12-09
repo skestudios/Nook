@@ -1,0 +1,7 @@
+{
+  "appId": "com.nook.chat",
+  "appName": "Nook",
+  "webDir": "www",
+  "backgroundColor": "#FFFFFF",
+  "server": { "androidScheme": "https" }
+}

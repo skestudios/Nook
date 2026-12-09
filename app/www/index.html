@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Nook</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Startup screen -->
+<div id="splash"><img src="logo.png" alt="Nook"></div>
+
+<!-- Sign in -->
+<section id="auth" class="screen hidden">
+  <form id="authForm" class="auth-card" autocomplete="on">
+    <img class="auth-logo" src="logo.png" alt="">
+    <div class="logo">Nook</div>
+    <p class="tag">Private chat for you and your people.</p>
+    <label>Username<input id="user" autocapitalize="off" autocomplete="username" required></label>
+    <label class="reg">Display name<input id="disp"></label>
+    <label>Password<input id="pass" type="password" autocomplete="current-password" required></label>
+    <label class="reg">Invite code (if you were given one)<input id="inv"></label>
+    <div id="authErr" class="err" role="alert"></div>
+    <button class="primary" id="authBtn">Sign in</button>
+    <button type="button" class="link" id="authSwap">New here? Create an account</button>
+  </form>
+</section>
+
+<!-- Main app -->
+<section id="main" class="screen hidden">
+  <aside id="side">
+    <header class="bar">
+      <button class="me-btn" id="btnMe" aria-label="Your profile"></button>
+      <h1>Chats</h1>
+    </header>
+    <div class="search"><input id="q" placeholder="Search people" autocapitalize="off"></div>
+    <div id="stories"></div>
+    <div id="list"></div>
+  </aside>
+
+  <main id="thread" class="empty">
+    <div id="placeholder"><img src="logo.png" alt=""><p>Pick someone to start talking.</p></div>
+    <header class="bar" id="tHead">
+      <button class="icon only-narrow" id="back" aria-label="Back"></button>
+      <button class="who-btn" id="tWho" aria-label="Open profile"><span id="tAvBox"></span>
+        <span class="who"><b id="tName"></b><small id="tStat"></small></span></button>
+      <button class="icon" id="callA" aria-label="Voice call"></button>
+      <button class="icon" id="callV" aria-label="Video call"></button>
+      <button class="icon" id="tMore" aria-label="More"></button>
+    </header>
+    <div id="ttlBar" class="hidden"></div>
+    <div id="msgs"></div>
+    <div id="replyBar" class="hidden"><div class="rb-text"><b></b><span></span></div><button class="icon" id="replyX" aria-label="Cancel"></button></div>
+    <footer id="comp">
+      <button class="icon" id="attach" aria-label="Attach"></button>
+      <textarea id="txt" rows="1" placeholder="Message"></textarea>
+      <button class="send" id="send" aria-label="Send"></button>
+    </footer>
+    <input type="file" id="fMedia" accept="image/*,video/*" multiple hidden>
+    <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fVid" accept="video/*" capture="environment" hidden>
+    <input type="file" id="fAny" multiple hidden>
+    <input type="file" id="fSnap" accept="image/*,video/*" hidden>
+    <input type="file" id="fStatus" accept="image/*,video/*" hidden>
+    <input type="file" id="fAvatar" accept="image/*" hidden>
+  </main>
+</section>
+
+<!-- Call -->
+<div id="call" class="hidden">
+  <video id="remote" autoplay playsinline></video>
+  <div id="callInfo"><div id="cAvBox"></div><b id="cName"></b><small id="cStat"></small></div>
+  <video id="local" autoplay playsinline muted></video>
+  <div id="callBtns">
+    <button class="rb" id="bMute" aria-label="Mute"></button>
+    <button class="rb" id="bCam" aria-label="Camera"></button>
+    <button class="rb" id="bFlip" aria-label="Flip camera"></button>
+    <button class="rb end" id="bEnd" aria-label="End call"></button>
+  </div>
+</div>
+<div id="incoming" class="hidden">
+  <div id="iAvBox"></div><b id="iName"></b><small id="iKind"></small>
+  <div class="row"><button class="rb end" id="iNo" aria-label="Decline"></button><button class="rb ok" id="iYes" aria-label="Answer"></button></div>
+</div>
+
+<div id="lightbox" class="hidden"></div>
+<div id="toast" role="status"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="chat.js"></script>
+<script src="extras.js"></script>
+<script src="calls.js"></script>
+<script src="start.js"></script>
+</body>
+</html>
