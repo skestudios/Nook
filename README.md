@@ -7,7 +7,6 @@
 **A small, private chat app for two people and their friends.**
 Messages, snaps, calls, games and a shared to-do, running on your own Supabase project.
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-web%20%7C%20Android-lightgrey)
 ![Backend](https://img.shields.io/badge/backend-Supabase-3ecf8e)
@@ -20,9 +19,9 @@ Messages, snaps, calls, games and a shared to-do, running on your own Supabase p
 
 <div align="center">
 
-<a href="../../releases/latest/download/Nook.apk"><img src="docs/download-apk.png" alt="Download Nook for Android" width="420" /></a>
+<a href="https://github.com/skestudios/Nook/releases/latest/download/Nook.apk"><img src="docs/download-apk.png" alt="Download Nook for Android" width="420" /></a>
 
-![Latest version](https://img.shields.io/github/v/release/OWNER/REPO?label=version&color=111111)
+![Latest version](https://img.shields.io/github/v/release/skestudios/Nook?label=version&color=111111)
 
 </div>
 
@@ -88,7 +87,7 @@ app/assets/         app icon and startup screen sources
 supabase/schema.sql database: tables, policies, functions, storage
 supabase/functions/ edge functions
 docs/               architecture, self-hosting, screenshots
-.github/workflows/  CI and Android build
+.github/workflows/  Android build
 ```
 
 ## Limitations (honest list)
