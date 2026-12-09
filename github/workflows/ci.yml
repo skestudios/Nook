@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: JavaScript syntax check
+        run: |
+          for f in app/www/core.js app/www/chat.js app/www/extras.js app/www/calls.js app/www/start.js app/www/config.example.js; do
+            node --check "$f"
+          done
+
+      - name: No secrets or private config committed
+        run: |
+          if git ls-files | grep -qx 'app/www/config.js'; then echo "app/www/config.js must not be committed"; exit 1; fi
+          if git grep -nI -E 'service_role|SERVICE_ROLE_KEY[[:space:]]*[:=][[:space:]]*["'\'']?ey' -- . ':!supabase/functions' ':!docs' ':!SECURITY.md' ':!.github'; then
+            echo "Possible secret found"; exit 1
+          fi
+          if git grep -nI -E 'eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.' -- . ':!app/www/vendor'; then
+            echo "Possible API key/JWT found"; exit 1
+          fi
+
+      - name: Required files exist
+        run: |
+          for f in app/www/index.html app/www/config.example.js supabase/schema.sql app/assets/icon-foreground.png LICENSE; do
+            test -f "$f" || { echo "missing $f"; exit 1; }
+          done

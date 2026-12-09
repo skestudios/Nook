@@ -1,0 +1,82 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Write config.js from repository secrets
+        env:
+          NOOK_SUPABASE_URL: ${{ secrets.NOOK_SUPABASE_URL }}
+          NOOK_SUPABASE_ANON_KEY: ${{ secrets.NOOK_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$NOOK_SUPABASE_URL" ] || [ -z "$NOOK_SUPABASE_ANON_KEY" ]; then
+            echo "Add NOOK_SUPABASE_URL and NOOK_SUPABASE_ANON_KEY under Settings > Secrets and variables > Actions."; exit 1
+          fi
+          node -e '
+            const fs = require("fs");
+            const src = fs.readFileSync("www/config.example.js", "utf8");
+            const out = src
+              .replace("https://YOUR-PROJECT-REF.supabase.co", process.env.NOOK_SUPABASE_URL)
+              .replace("YOUR-ANON-PUBLIC-KEY", process.env.NOOK_SUPABASE_ANON_KEY);
+            fs.writeFileSync("www/config.js", out);
+          '
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply crow icon and startup screen
+        run: |
+          test -f assets/icon-foreground.png || { echo "app/assets is missing. Upload the whole app/assets folder."; exit 1; }
+          test -f scripts/apply_branding.py || { echo "app/scripts/apply_branding.py is missing. Upload the app/scripts folder."; exit 1; }
+          pip install pillow
+          python3 scripts/apply_branding.py
+          find android/app/src/main/res -name 'ic_launcher*.png' | sort | head -20
+
+      - name: Add camera, microphone, vibration and audio permissions
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
+
+      - name: Build debug APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Nook.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nook-apk
+          path: app/Nook.apk
+
+      - name: Attach APK to the release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/Nook.apk
